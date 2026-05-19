@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WELD-OUT">
+<meta name="theme-color" content="#0f1218">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>WELD-OUT｜溶接材料出庫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1218;
+    --surface: #161b26;
+    --surface2: #1e2536;
+    --surface3: #252d42;
+    --border: #2e3a52;
+    --border2: #3d4f6e;
+    --accent: #5b9cf6;
+    --accent2: #34d4c2;
+    --accent3: #f06292;
+    --accent4: #ffb347;
+    --accent5: #a78bfa;
+    --text: #e8ecf4;
+    --text2: #b0bccc;
+    --muted: #6b7a94;
+    --success: #4ade80;
+    --danger: #f87171;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ヘッダー */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(180deg, #0f1218 0%, rgba(15,18,24,0.95) 100%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .app-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .app-title .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--accent2);
+    letter-spacing: -0.5px;
+  }
+
+  .app-title .sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .header-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* タブ */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 4px;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex: 1;
+    min-width: 70px;
+    padding: 12px 8px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+
+  .tab.active {
+    color: var(--accent2);
+    border-bottom-color: var(--accent2);
+  }
+
+  .tab-icon { display: block; font-size: 16px; margin-bottom: 2px; }
+
+  /* ページ */
+  .page { display: none; padding: 16px; max-width: 600px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* セクションタイトル */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* カード */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* フォーム */
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .form-required {
+    color: var(--accent3);
+    margin-left: 3px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(91,156,246,0.12);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a94' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  /* 数量入力（大きく） */
+  .qty-input-wrap {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .qty-btn {
+    width: 48px;
+    height: 48px;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 22px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .qty-btn:active { background: var(--border2); }
+
+  .qty-input {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 700;
+    height: 48px;
+    flex: 1;
+  }
+
+  /* ボタン */
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent) 0%, #4080e0 100%);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(91,156,246,0.25);
+  }
+  .btn-primary:active { transform: scale(0.98); box-shadow: none; }
+
+  .btn-success {
+    background: linear-gradient(135deg, var(--accent2) 0%, #28b4a4 100%);
+    color: #0f1218;
+    box-shadow: 0 4px 16px rgba(52,212,194,0.25);
+  }
+  .btn-success:active { transform: scale(0.98); }
+
+  .btn-danger {
+    background: linear-gradient(135deg, var(--accent3) 0%, #d04070 100%);
+    color: #fff;
+  }
+  .btn-danger:active { transform: scale(0.98); }
+
+  .btn-ghost {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+  .btn-ghost:active { background: var(--surface3); }
+
+  .btn-sm {
+    padding: 8px 14px;
+    font-size: 12px;
+    width: auto;
+    border-radius: 7px;
+  }
+
+  /* 出庫確認モーダル */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 36px;
+    width: 100%;
+    max-width: 600px;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--border2);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  /* 確認テーブル */
+  .confirm-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  .confirm-table tr { border-bottom: 1px solid var(--border); }
+  .confirm-table td {
+    padding: 10px 4px;
+    font-size: 13px;
+  }
+  .confirm-table td:first-child { color: var(--muted); width: 30%; }
+  .confirm-table td:last-child { font-weight: 700; color: var(--text); text-align: right; }
+
+  .confirm-qty {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px !important;
+    color: var(--accent2) !important;
+  }
+
+  /* 履歴リスト */
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .history-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .history-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--accent2);
+    border-radius: 3px 0 0 3px;
+  }
+
+  .history-dot {
+    width: 36px;
+    height: 36px;
+    background: var(--surface2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .history-main { flex: 1; min-width: 0; }
+  .history-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .history-qty {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent4);
+    white-space: nowrap;
+  }
+
+  .history-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  /* フィルター */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+
+  .filter-chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-chip.active {
+    background: var(--accent2);
+    color: var(--bg);
+    border-color: var(--accent2);
+  }
+
+  /* マスター管理 */
+  .master-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .master-item-info { flex: 1; min-width: 0; }
+  .master-item-name { font-size: 13px; font-weight: 700; }
+  .master-item-spec { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .master-item-unit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent4);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .master-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  /* トースト */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 999;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* バッジ */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .badge-teal { background: rgba(52,212,194,0.15); color: var(--accent2); }
+  .badge-amber { background: rgba(255,179,71,0.15); color: var(--accent4); }
+
+  /* スマホ向け今日の統計 */
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent2);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+
+  /* インポートゾーン */
+  .import-zone {
+    border: 2px dashed var(--border2);
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+  }
+  .import-zone:hover { border-color: var(--accent); color: var(--accent); }
+  .import-zone-icon { font-size: 28px; margin-bottom: 8px; }
+
+  /* 区切り */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+
+  /* 空状態 */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 13px; line-height: 1.6; }
+
+  /* ファイルinput非表示 */
+  input[type="file"] { display: none; }
+
+  /* 日付ショートカット */
+  .date-shortcuts {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .date-shortcut {
+    padding: 4px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .date-shortcut:active { background: var(--surface3); }
+
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-16 { margin-bottom: 16px; }
+  .flex-gap { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-title">
+    <span class="logo">⚡ WELD-OUT</span>
+    <span class="sub">出庫管理</span>
+  </div>
+  <span class="header-badge" id="todayBadge">本日 0件</span>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('out')">
+    <span class="tab-icon">📤</span>出庫入力
+  </button>
+  <button class="tab" onclick="switchTab('history')">
+    <span class="tab-icon">📋</span>履歴
+  </button>
+  <button class="tab" onclick="switchTab('master')">
+    <span class="tab-icon">🗂</span>材料
+  </button>
+  <button class="tab" onclick="switchTab('transfer')">
+    <span class="tab-icon">🔄</span>連携
+  </button>
+</div>
+
+<!-- 出庫入力 -->
+<div class="page active" id="page-out">
+  <div class="stat-row" id="statRow">
+    <div class="stat-card">
+      <div class="stat-value" id="statTodayCount">0</div>
+      <div class="stat-label">本日件数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statTodayItems">0</div>
+      <div class="stat-label">未送信</div>
+    </div>
+  </div>
+
+  <div class="section-label">材料選択</div>
+  <div class="form-group">
+    <select id="selMaterial" onchange="onMaterialSelect()">
+      <option value="">-- 材料を選択 --</option>
+    </select>
+  </div>
+
+  <div id="matDetail" style="display:none">
+    <div class="card" style="background:var(--surface2);padding:10px 14px;margin-bottom:14px;">
+      <span style="font-size:12px;color:var(--muted);">規格：</span>
+      <span style="font-size:13px;font-weight:700;" id="matSpec">-</span>
+      <span style="font-size:12px;color:var(--muted);margin-left:12px;">単位：</span>
+      <span style="font-size:13px;font-weight:700;color:var(--accent4);" id="matUnit">-</span>
+    </div>
+
+    <div class="section-label">数量</div>
+    <div class="form-group">
+      <div class="qty-input-wrap">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <input class="qty-input" type="number" id="inQty" value="1" min="0.1" step="0.1">
+        <button class="qty-btn" onclick="changeQty(1)">＋</button>
+      </div>
+    </div>
+
+    <div class="section-label">工事名</div>
+    <div class="form-group">
+      <input type="text" id="inProject" placeholder="例：○○工場 配管工事" list="projectList" autocomplete="off">
+      <datalist id="projectList"></datalist>
+    </div>
+
+    <div class="section-label">担当者</div>
+    <div class="form-group">
+      <input type="text" id="inWorker" placeholder="例：田中" list="workerList" autocomplete="off">
+      <datalist id="workerList"></datalist>
+    </div>
+
+    <div class="section-label">日付</div>
+    <div class="form-group">
+      <input type="date" id="inDate">
+      <div class="date-shortcuts">
+        <span class="date-shortcut" onclick="setDate(0)">今日</span>
+        <span class="date-shortcut" onclick="setDate(-1)">昨日</span>
+        <span class="date-shortcut" onclick="setDate(-2)">一昨日</span>
+      </div>
+    </div>
+
+    <div class="section-label">備考（任意）</div>
+    <div class="form-group">
+      <input type="text" id="inMemo" placeholder="メモがあれば">
+    </div>
+
+    <button class="btn btn-success" onclick="openConfirm()">
+      ✅ 出庫登録
+    </button>
+  </div>
+
+  <div id="noMasterMsg" style="display:none">
+    <div class="empty-state">
+      <div class="empty-icon">🗂</div>
+      <div class="empty-text">材料マスターが登録されていません<br>「材料」タブから追加するか<br>PCからCSVをインポートしてください</div>
+    </div>
+  </div>
+</div>
+
+<!-- 履歴 -->
+<div class="page" id="page-history">
+  <div class="filter-row" id="filterRow">
+    <span class="filter-chip active" onclick="filterHistory('all', this)">すべて</span>
+    <span class="filter-chip" onclick="filterHistory('today', this)">本日</span>
+    <span class="filter-chip" onclick="filterHistory('unsent', this)">未送信</span>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <span class="section-label" style="margin:0">出庫履歴</span>
+    <span style="font-size:11px;color:var(--muted);" id="historyCount">0件</span>
+  </div>
+
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<!-- 材料マスター -->
+<div class="page" id="page-master">
+  <div class="section-label">材料追加</div>
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">材料名 <span class="form-required">*</span></label>
+      <input type="text" id="mName" placeholder="例：溶接棒 B-17">
+    </div>
+    <div class="form-group">
+      <label class="form-label">規格・型番</label>
+      <input type="text" id="mSpec" placeholder="例：φ3.2mm × 350mm">
+    </div>
+    <div class="flex-gap">
+      <div class="form-group" style="flex:1">
+        <label class="form-label">単位 <span class="form-required">*</span></label>
+        <select id="mUnit">
+          <option value="本">本</option>
+          <option value="kg">kg</option>
+          <option value="m">m</option>
+          <option value="巻">巻</option>
+          <option value="缶">缶</option>
+          <option value="袋">袋</option>
+          <option value="箱">箱</option>
+          <option value="個">個</option>
+          <option value="セット">セット</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex:1">
+        <label class="form-label">カテゴリ</label>
+        <select id="mCat">
+          <option value="溶接棒">溶接棒</option>
+          <option value="ワイヤー">ワイヤー</option>
+          <option value="TIG棒">TIG棒</option>
+          <option value="フラックス">フラックス</option>
+          <option value="シールドガス">シールドガス</option>
+          <option value="消耗品">消耗品</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addMaster()">＋ 材料を追加</button>
+  </div>
+
+  <div class="section-label" style="margin-top:16px">登録材料一覧</div>
+  <div id="masterList"></div>
+</div>
+
+<!-- 連携 -->
+<div class="page" id="page-transfer">
+  <div class="section-label">PCへエクスポート</div>
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">エクスポート対象</label>
+      <select id="exportRange">
+        <option value="unsent">未送信のみ</option>
+        <option value="today">本日分</option>
+        <option value="all">全件</option>
+      </select>
+    </div>
+    <button class="btn btn-success" onclick="exportCSV()">
+      📥 出庫CSVをダウンロード
+    </button>
+    <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6;">
+      ダウンロードしたCSVをメールで送信してください。<br>
+      「未送信のみ」でエクスポートすると、自動的に送信済みマークがつきます。
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-label">材料マスターをインポート（PCから）</div>
+  <div class="card">
+    <div class="import-zone" onclick="document.getElementById('masterCsvInput').click()">
+      <div class="import-zone-icon">📂</div>
+      タップしてCSVを選択<br>
+      <span style="font-size:11px;color:var(--muted)">材料名,規格,単位,カテゴリ の形式</span>
+    </div>
+    <input type="file" id="masterCsvInput" accept=".csv" onchange="importMasterCSV(event)">
+    <button class="btn btn-ghost" onclick="downloadMasterTemplate()">
+      📄 マスターCSVテンプレートを取得
+    </button>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-label">データリセット</div>
+  <div class="card">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6;">
+      送信済みの履歴を削除します。<br>マスターデータは残ります。
+    </div>
+    <button class="btn btn-ghost" onclick="clearSentHistory()">
+      🗑 送信済み履歴を削除
+    </button>
+  </div>
+</div>
+
+<!-- 確認モーダル -->
+<div class="modal-overlay" id="confirmModal" onclick="closeConfirm(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">出庫内容の確認</div>
+    <table class="confirm-table">
+      <tr><td>材料</td><td id="cfMat">-</td></tr>
+      <tr><td>規格</td><td id="cfSpec">-</td></tr>
+      <tr><td>数量</td><td class="confirm-qty" id="cfQty">-</td></tr>
+      <tr><td>工事名</td><td id="cfProject">-</td></tr>
+      <tr><td>担当者</td><td id="cfWorker">-</td></tr>
+      <tr><td>日付</td><td id="cfDate">-</td></tr>
+      <tr><td>備考</td><td id="cfMemo">-</td></tr>
+    </table>
+    <button class="btn btn-success" onclick="registerOut()" style="margin-bottom:10px">
+      ✅ 登録する
+    </button>
+    <button class="btn btn-ghost" onclick="closeConfirm()">
+      キャンセル
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== データ管理 ==========
+const KEYS = {
+  master: 'weldout_master',
+  history: 'weldout_history',
+  projects: 'weldout_projects',
+  workers: 'weldout_workers'
+};
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+}
+function save(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+let masters = load(KEYS.master);
+let history = load(KEYS.history);
+let projects = load(KEYS.projects);
+let workers = load(KEYS.workers);
+
+// ========== タブ切り替え ==========
+function switchTab(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+
+  if (id === 'history') renderHistory('all');
+  if (id === 'master') renderMaster();
+  if (id === 'out') updateStats();
+}
+
+// ========== 出庫入力 ==========
+function initOutForm() {
+  const sel = document.getElementById('selMaterial');
+  sel.innerHTML = '<option value="">-- 材料を選択 --</option>';
+
+  if (masters.length === 0) {
+    document.getElementById('noMasterMsg').style.display = 'block';
+    sel.style.display = 'none';
+    document.getElementById('matDetail').style.display = 'none';
+    return;
+  }
+  document.getElementById('noMasterMsg').style.display = 'none';
+  sel.style.display = 'block';
+
+  // カテゴリ別にグループ化
+  const cats = [...new Set(masters.map(m => m.cat))];
+  cats.forEach(cat => {
+    const grp = document.createElement('optgroup');
+    grp.label = cat;
+    masters.filter(m => m.cat === cat).forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.name;
+      grp.appendChild(opt);
+    });
+    sel.appendChild(grp);
+  });
+
+  // 今日の日付セット
+  setDate(0);
+
+  // オートコンプリート更新
+  updateDatalist('projectList', projects);
+  updateDatalist('workerList', workers);
+}
+
+function updateDatalist(id, items) {
+  const dl = document.getElementById(id);
+  dl.innerHTML = '';
+  [...new Set(items)].slice(-20).forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v;
+    dl.appendChild(opt);
+  });
+}
+
+function onMaterialSelect() {
+  const id = document.getElementById('selMaterial').value;
+  if (!id) {
+    document.getElementById('matDetail').style.display = 'none';
+    return;
+  }
+  const mat = masters.find(m => m.id === id);
+  if (!mat) return;
+  document.getElementById('matSpec').textContent = mat.spec || '（規格なし）';
+  document.getElementById('matUnit').textContent = mat.unit;
+  document.getElementById('matDetail').style.display = 'block';
+  document.getElementById('inQty').value = 1;
+}
+
+function changeQty(delta) {
+  const el = document.getElementById('inQty');
+  let v = parseFloat(el.value) || 0;
+  v = Math.max(0.1, Math.round((v + delta) * 10) / 10);
+  el.value = v;
+}
+
+function setDate(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  document.getElementById('inDate').value = d.toISOString().split('T')[0];
+}
+
+function openConfirm() {
+  const matId = document.getElementById('selMaterial').value;
+  const mat = masters.find(m => m.id === matId);
+  const qty = parseFloat(document.getElementById('inQty').value);
+  const project = document.getElementById('inProject').value.trim();
+  const worker = document.getElementById('inWorker').value.trim();
+  const date = document.getElementById('inDate').value;
+
+  if (!matId) { showToast('❗ 材料を選択してください'); return; }
+  if (!qty || qty <= 0) { showToast('❗ 数量を入力してください'); return; }
+  if (!project) { showToast('❗ 工事名を入力してください'); return; }
+  if (!worker) { showToast('❗ 担当者を入力してください'); return; }
+  if (!date) { showToast('❗ 日付を選択してください'); return; }
+
+  document.getElementById('cfMat').textContent = mat.name;
+  document.getElementById('cfSpec').textContent = mat.spec || '－';
+  document.getElementById('cfQty').textContent = qty + ' ' + mat.unit;
+  document.getElementById('cfProject').textContent = project;
+  document.getElementById('cfWorker').textContent = worker;
+  document.getElementById('cfDate').textContent = date;
+  document.getElementById('cfMemo').textContent = document.getElementById('inMemo').value || '－';
+
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function closeConfirm(e) {
+  if (!e || e.target.classList.contains('modal-overlay')) {
+    document.getElementById('confirmModal').classList.remove('open');
+  }
+}
+
+function registerOut() {
+  const matId = document.getElementById('selMaterial').value;
+  const mat = masters.find(m => m.id === matId);
+  const qty = parseFloat(document.getElementById('inQty').value);
+  const project = document.getElementById('inProject').value.trim();
+  const worker = document.getElementById('inWorker').value.trim();
+  const date = document.getElementById('inDate').value;
+  const memo = document.getElementById('inMemo').value.trim();
+
+  const record = {
+    id: Date.now().toString(),
+    matId: mat.id,
+    matName: mat.name,
+    matSpec: mat.spec || '',
+    matUnit: mat.unit,
+    matCat: mat.cat,
+    qty,
+    project,
+    worker,
+    date,
+    memo,
+    sent: false,
+    createdAt: new Date().toISOString()
+  };
+
+  history.unshift(record);
+  save(KEYS.history, history);
+
+  // オートコンプリート更新
+  if (!projects.includes(project)) { projects.push(project); save(KEYS.projects, projects); }
+  if (!workers.includes(worker)) { workers.push(worker); save(KEYS.workers, workers); }
+
+  closeConfirm();
+  document.getElementById('selMaterial').value = '';
+  document.getElementById('matDetail').style.display = 'none';
+  document.getElementById('inMemo').value = '';
+
+  updateStats();
+  showToast('✅ 出庫登録しました');
+}
+
+// ========== 統計 ==========
+function updateStats() {
+  const today = new Date().toISOString().split('T')[0];
+  const todayRec = history.filter(r => r.date === today);
+  const unsent = history.filter(r => !r.sent);
+  document.getElementById('statTodayCount').textContent = todayRec.length;
+  document.getElementById('statTodayItems').textContent = unsent.length;
+  document.getElementById('todayBadge').textContent = '本日 ' + todayRec.length + '件';
+}
+
+// ========== 履歴 ==========
+let currentFilter = 'all';
+
+function filterHistory(type, el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = type;
+  renderHistory(type);
+}
+
+function renderHistory(type) {
+  const today = new Date().toISOString().split('T')[0];
+  let filtered = history;
+  if (type === 'today') filtered = history.filter(r => r.date === today);
+  if (type === 'unsent') filtered = history.filter(r => !r.sent);
+
+  document.getElementById('historyCount').textContent = filtered.length + '件';
+  const list = document.getElementById('historyList');
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">出庫記録がありません</div></div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(r => `
+    <div class="history-item">
+      <div class="history-dot">${getCatIcon(r.matCat)}</div>
+      <div class="history-main">
+        <div class="history-name">${r.matName}</div>
+        <div class="history-meta">
+          ${r.date} ／ ${r.project} ／ ${r.worker}
+          ${r.sent ? '<span class="badge badge-teal" style="margin-left:4px">送信済</span>' : '<span class="badge badge-amber" style="margin-left:4px">未送信</span>'}
+        </div>
+      </div>
+      <div class="history-qty">${r.qty}<span style="font-size:10px;color:var(--muted)">${r.matUnit}</span></div>
+      <button class="history-del" onclick="deleteHistory('${r.id}')" title="削除">×</button>
+    </div>
+  `).join('');
+}
+
+function deleteHistory(id) {
+  if (!confirm('この出庫記録を削除しますか？')) return;
+  history = history.filter(r => r.id !== id);
+  save(KEYS.history, history);
+  renderHistory(currentFilter);
+  updateStats();
+}
+
+function getCatIcon(cat) {
+  const map = { '溶接棒': '🔵', 'ワイヤー': '🔶', 'TIG棒': '⚪', 'フラックス': '🟤', 'シールドガス': '🟢', '消耗品': '🔧', 'その他': '📦' };
+  return map[cat] || '📦';
+}
+
+// ========== マスター管理 ==========
+function addMaster() {
+  const name = document.getElementById('mName').value.trim();
+  const spec = document.getElementById('mSpec').value.trim();
+  const unit = document.getElementById('mUnit').value;
+  const cat = document.getElementById('mCat').value;
+
+  if (!name) { showToast('❗ 材料名を入力してください'); return; }
+
+  masters.push({ id: Date.now().toString(), name, spec, unit, cat });
+  save(KEYS.master, masters);
+
+  document.getElementById('mName').value = '';
+  document.getElementById('mSpec').value = '';
+  renderMaster();
+  initOutForm();
+  showToast('✅ 材料を追加しました');
+}
+
+function deleteMaster(id) {
+  if (!confirm('この材料を削除しますか？')) return;
+  masters = masters.filter(m => m.id !== id);
+  save(KEYS.master, masters);
+  renderMaster();
+  initOutForm();
+}
+
+function renderMaster() {
+  const el = document.getElementById('masterList');
+  if (masters.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🗂</div><div class="empty-text">材料が登録されていません</div></div>';
+    return;
+  }
+  el.innerHTML = masters.map(m => `
+    <div class="master-item">
+      <div style="font-size:18px">${getCatIcon(m.cat)}</div>
+      <div class="master-item-info">
+        <div class="master-item-name">${m.name}</div>
+        <div class="master-item-spec">${m.spec || '規格なし'} ／ ${m.cat}</div>
+      </div>
+      <span class="master-item-unit">${m.unit}</span>
+      <button class="master-del" onclick="deleteMaster('${m.id}')">×</button>
+    </div>
+  `).join('');
+}
+
+// ========== CSV エクスポート ==========
+function exportCSV() {
+  const range = document.getElementById('exportRange').value;
+  const today = new Date().toISOString().split('T')[0];
+
+  let target = history;
+  if (range === 'unsent') target = history.filter(r => !r.sent);
+  if (range === 'today') target = history.filter(r => r.date === today);
+
+  if (target.length === 0) {
+    showToast('❗ エクスポートするデータがありません');
+    return;
+  }
+
+  const bom = '\uFEFF';
+  const header = '日付,材料名,規格,カテゴリ,数量,単位,工事名,担当者,備考\n';
+  const rows = target.map(r =>
+    [r.date, r.matName, r.matSpec, r.matCat, r.qty, r.matUnit, r.project, r.worker, r.memo].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')
+  ).join('\n');
+
+  const blob = new Blob([bom + header + rows], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const ts = today.replace(/-/g, '');
+  a.download = `出庫記録_${ts}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  // 未送信エクスポートの場合は送信済みにマーク
+  if (range === 'unsent') {
+    const ids = new Set(target.map(r => r.id));
+    history = history.map(r => ids.has(r.id) ? { ...r, sent: true } : r);
+    save(KEYS.history, history);
+    updateStats();
+  }
+
+  showToast(`📥 ${target.length}件をエクスポートしました`);
+}
+
+// ========== マスターCSVインポート ==========
+function importMasterCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const text = e.target.result.replace(/^\uFEFF/, '');
+    const lines = text.trim().split('\n');
+    const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+
+    const idxName = headers.indexOf('材料名');
+    const idxSpec = headers.indexOf('規格');
+    const idxUnit = headers.indexOf('単位');
+    const idxCat = headers.indexOf('カテゴリ');
+
+    if (idxName === -1 || idxUnit === -1) {
+      showToast('❗ CSVの形式が違います（材料名・単位が必要）');
+      return;
+    }
+
+    let added = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const cols = parseCsvLine(lines[i]);
+      const name = (cols[idxName] || '').trim();
+      if (!name) continue;
+      if (masters.find(m => m.name === name)) continue; // 重複スキップ
+
+      masters.push({
+        id: Date.now().toString() + i,
+        name,
+        spec: idxSpec >= 0 ? (cols[idxSpec] || '') : '',
+        unit: idxUnit >= 0 ? (cols[idxUnit] || 'kg') : 'kg',
+        cat: idxCat >= 0 ? (cols[idxCat] || 'その他') : 'その他'
+      });
+      added++;
+    }
+
+    save(KEYS.master, masters);
+    renderMaster();
+    initOutForm();
+    showToast(`✅ ${added}件の材料をインポートしました`);
+    event.target.value = '';
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function parseCsvLine(line) {
+  const result = [];
+  let cur = '';
+  let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '"') {
+      if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (line[i] === ',' && !inQ) {
+      result.push(cur); cur = '';
+    } else {
+      cur += line[i];
+    }
+  }
+  result.push(cur);
+  return result;
+}
+
+// ========== テンプレートダウンロード ==========
+function downloadMasterTemplate() {
+  const bom = '\uFEFF';
+  const content = bom + '材料名,規格,単位,カテゴリ\n溶接棒 B-17,φ3.2mm × 350mm,本,溶接棒\nMIGワイヤー YM-28,φ0.9mm 5kg巻,巻,ワイヤー\nTIG棒 TG-S50,φ2.4mm 5kg,kg,TIG棒\n';
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '材料マスター_テンプレート.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📄 テンプレートをダウンロードしました');
+}
+
+// ========== 送信済み削除 ==========
+function clearSentHistory() {
+  const cnt = history.filter(r => r.sent).length;
+  if (cnt === 0) { showToast('送信済みの履歴はありません'); return; }
+  if (!confirm(`送信済みの履歴 ${cnt}件 を削除しますか？`)) return;
+  history = history.filter(r => !r.sent);
+  save(KEYS.history, history);
+  updateStats();
+  showToast(`🗑 ${cnt}件を削除しました`);
+}
+
+// ========== トースト ==========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ========== 初期化 ==========
+initOutForm();
+updateStats();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(r => console.log('SW registered'))
+        .catch(e => console.error('SW error:', e));
+    });
+  }
+</script>
+</body>
+</html>
